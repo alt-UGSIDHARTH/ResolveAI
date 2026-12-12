@@ -57,12 +57,40 @@ MCP tools & Skills ── orders-mcp · billing-mcp · notify-mcp · refund-poli
 Restaurant systems ── ordering app · POS · payment gateway · delivery tracking
 ```
 
-## This prototype
+## This prototype (V2)
+
+**Live demo:** https://resolveai-hazel.vercel.app (no login needed)
 
 A single static page (`index.html`, no build step) simulating the full agent run with mock
 restaurant data — pick a ticket, run the agent, and approve (or reject/edit) the refund at the
-Tool Approval gate. Dashboard stats, a live MCP tool-call log, and the architecture overview are
-all on the page. No real payments are processed.
+Tool Approval gate. No real payments are processed.
+
+V2 features:
+
+- **12 ticket scenarios** — wrong/missing items, double charge, allergy safety, coupon fraud,
+  VIP repeat failure, GST billing mismatch, app-crash orphaned payment and more, with
+  category/priority filters.
+- **Smarter brain** — sentiment + urgency scoring from each complaint, confidence meter, and a
+  step-by-step root-cause reasoning stream during diagnosis.
+- **Live chat** — ask ResolveAI about the selected ticket (summary, why this amount, policy,
+  draft customer reply).
+- **Open-source model in the browser** — one click lazy-loads
+  [SmolLM2-360M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct)
+  (Apache-2.0) via Transformers.js; chat answers then come from the real model, grounded in
+  ticket context. No API keys, no server. Falls back to the built-in simulated brain if the
+  model cannot load.
+- **Analytics dashboard** — refunds by category, resolution-time trend vs the 14-minute manual
+  baseline, approval outcomes; updates live as you approve/edit/reject.
+- **MCP tool-call log + architecture overview** on the page.
+
+### Security notes
+
+- No API keys, tokens or secrets anywhere in the code; the model runs fully client-side.
+- All user/model text rendered in chat is HTML-escaped (XSS-safe); no `eval`, no inline
+  event handlers with user data.
+- Only external resource is the Transformers.js CDN (jsDelivr) plus model weights from
+  Hugging Face, loaded only after the user clicks "Load open-source model".
+- All data is synthetic; no real customer, order or payment data.
 
 ### Run locally
 

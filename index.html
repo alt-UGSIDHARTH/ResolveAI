@@ -644,7 +644,7 @@ const $ = id => document.getElementById(id);
 const inr = n => "₹" + Math.round(n).toLocaleString("en-IN");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const now = () => new Date().toLocaleTimeString("en-IN",{hour12:false});
-const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 function json(obj){ return esc(JSON.stringify(obj,null,2)).replace(/"([^"]+)":/g,'<span class="k">"$1"</span>:'); }
 const stripTags = s => s.replace(/<[^>]+>/g,"");
 
