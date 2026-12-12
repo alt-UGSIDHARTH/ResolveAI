@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ResolveAI — Restaurant Support Resolution Agent</title>
-<meta name="description" content="ResolveAI is an AI agent that resolves restaurant support tickets end-to-end, pausing for human approval before any refund. Built by team Breaking Loop for Code Relay 5.0 (Agentic AI x TrueFoundry).">
+<meta name="description" content="ResolveAI is an AI agent that resolves restaurant support tickets end-to-end, pausing for human approval before any refund. Built by team Breaking Loop for Code Relay 5.0 (Agentic AI x TrueFoundry). Runs an open-source SmolLM2 model fully in your browser.">
 <style>
   :root{
     --bg:#0a0f1e; --bg2:#0e1526; --card:#121b31; --card2:#16213c; --line:#22304f;
@@ -16,64 +16,73 @@
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
   body{background:radial-gradient(1100px 500px at 85% -10%,rgba(230,57,80,.14),transparent 60%),
-       radial-gradient(900px 500px at -10% 0%,rgba(79,140,255,.12),transparent 55%),var(--bg);
+       radial-gradient(900px 500px at -10% 0%,rgba(79,140,255,.12),transparent 55%),
+       radial-gradient(700px 400px at 50% 110%,rgba(155,123,255,.08),transparent 60%),var(--bg);
        color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
        min-height:100vh}
   a{color:var(--blue);text-decoration:none}
   .mono{font-family:ui-monospace,"Cascadia Code",Consolas,monospace}
+  ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#26365a;border-radius:8px}
 
-  /* ---------- header ---------- */
   header{position:sticky;top:0;z-index:50;backdrop-filter:blur(10px);
-    background:rgba(10,15,30,.82);border-bottom:1px solid var(--line)}
-  .header-in{max-width:1440px;margin:0 auto;padding:14px 22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+    background:rgba(10,15,30,.85);border-bottom:1px solid var(--line)}
+  .header-in{max-width:1480px;margin:0 auto;padding:13px 22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
   .logo{display:flex;align-items:center;gap:12px}
   .logo-mark{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;
-    background:linear-gradient(135deg,var(--crimson),#8f1d33);box-shadow:0 6px 18px rgba(230,57,80,.45);
-    font-size:22px}
+    background:linear-gradient(135deg,var(--crimson),#8f1d33);box-shadow:0 6px 18px rgba(230,57,80,.45);font-size:22px}
   .logo h1{font-size:22px;letter-spacing:.3px}
   .logo h1 span{color:var(--crimson2)}
+  .logo h1 .v2{font-size:11px;vertical-align:super;background:linear-gradient(135deg,var(--violet),var(--blue));
+    color:#fff;padding:2px 7px;border-radius:999px;margin-left:6px;letter-spacing:.5px}
   .logo p{font-size:12px;color:var(--muted)}
   .header-meta{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border:1px solid var(--line);
     border-radius:999px;font-size:12.5px;color:var(--muted);background:rgba(18,27,49,.7)}
   .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 2s infinite}
   .dot.amber{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+  .dot.violet{background:var(--violet);box-shadow:0 0 8px var(--violet)}
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
   .pill b{color:var(--text);font-weight:600}
 
-  main{max-width:1440px;margin:0 auto;padding:22px}
+  main{max-width:1480px;margin:0 auto;padding:22px}
   .hero{display:flex;gap:18px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;margin:6px 0 18px}
-  .hero h2{font-size:28px;line-height:1.2;max-width:720px}
+  .hero h2{font-size:28px;line-height:1.2;max-width:760px}
   .hero h2 .hl{color:var(--crimson2)}
-  .hero p{color:var(--muted);max-width:720px;margin-top:8px;font-size:15px;line-height:1.55}
-  .hero .cta{font-size:13px;color:var(--faint);border:1px dashed var(--line);border-radius:10px;padding:10px 14px;background:rgba(18,27,49,.5)}
+  .hero p{color:var(--muted);max-width:760px;margin-top:8px;font-size:15px;line-height:1.55}
+  .hero .cta{font-size:13px;color:var(--faint);border:1px dashed var(--line);border-radius:10px;padding:10px 14px;background:rgba(18,27,49,.5);line-height:1.7}
 
-  /* ---------- stats ---------- */
-  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:18px}
   .stat{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);
-    border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
-  .stat .label{font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:var(--faint)}
-  .stat .value{font-size:30px;font-weight:700;margin-top:4px}
+    border-radius:var(--radius);padding:15px 17px;box-shadow:var(--shadow);transition:transform .15s}
+  .stat:hover{transform:translateY(-2px)}
+  .stat .label{font-size:11.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--faint)}
+  .stat .value{font-size:27px;font-weight:700;margin-top:4px}
   .stat .sub{font-size:12.5px;color:var(--muted);margin-top:2px}
-  .stat .value em{font-style:normal;color:var(--green);font-size:15px}
+  .stat .value em{font-style:normal;color:var(--green);font-size:14px}
 
-  /* ---------- layout ---------- */
-  .grid{display:grid;grid-template-columns:330px 1fr 360px;gap:16px;align-items:start}
+  .grid{display:grid;grid-template-columns:330px 1fr 380px;gap:16px;align-items:start}
   .panel{background:linear-gradient(170deg,var(--card2),var(--card));border:1px solid var(--line);
     border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
-  .panel-head{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+  .panel-head{padding:13px 17px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:9px;flex-wrap:wrap}
   .panel-head h3{font-size:15px;letter-spacing:.4px}
   .panel-head .tag{margin-left:auto;font-size:11.5px;color:var(--muted);border:1px solid var(--line);
-    padding:3px 9px;border-radius:999px}
-  .panel-body{padding:14px}
+    padding:3px 9px;border-radius:999px;white-space:nowrap}
+  .panel-body{padding:13px}
+  .right-stack{display:flex;flex-direction:column;gap:16px}
 
-  /* ---------- tickets ---------- */
-  .ticket{border:1px solid var(--line);border-radius:12px;padding:13px 14px;margin-bottom:11px;cursor:pointer;
-    background:rgba(10,15,30,.45);transition:border-color .15s,transform .15s,background .15s}
+  /* inbox */
+  .filters{display:flex;gap:7px;padding:12px 13px 0;flex-wrap:wrap}
+  .fchip{font-size:12px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:transparent;
+    color:var(--muted);cursor:pointer;transition:all .15s}
+  .fchip:hover{border-color:#3a568a;color:var(--text)}
+  .fchip.on{background:rgba(230,57,80,.15);border-color:rgba(230,57,80,.55);color:#ffb3bf}
+  .ticket-list{max-height:820px;overflow-y:auto;padding:13px}
+  .ticket{border:1px solid var(--line);border-radius:12px;padding:12px 13px;margin-bottom:10px;cursor:pointer;
+    background:rgba(10,15,30,.45);transition:border-color .15s,transform .15s,background .15s;animation:fadein .4s ease both}
   .ticket:hover{border-color:#35507f;transform:translateY(-1px)}
   .ticket.selected{border-color:var(--crimson);background:rgba(230,57,80,.07)}
-  .ticket.resolved{opacity:.62}
-  .ticket .row1{display:flex;align-items:center;gap:8px}
+  .ticket.resolved{opacity:.6}
+  .ticket .row1{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
   .ticket .tid{font-size:12px;color:var(--faint)}
   .ticket .amt{margin-left:auto;font-weight:700}
   .ticket h4{font-size:14.5px;margin:6px 0 3px}
@@ -85,22 +94,34 @@
   .badge.open{background:rgba(147,162,192,.13);color:var(--muted);border:1px solid var(--line)}
   .badge.done{background:rgba(46,204,143,.14);color:#5fe3ae;border:1px solid rgba(46,204,143,.4)}
   .badge.running{background:rgba(155,123,255,.15);color:#bda6ff;border:1px solid rgba(155,123,255,.45)}
+  .badge.cat{background:rgba(47,212,232,.1);color:#8fe6f2;border:1px solid rgba(47,212,232,.35);text-transform:none;letter-spacing:0}
 
-  /* ---------- agent run ---------- */
+  /* run */
   .run-empty{padding:38px 26px;text-align:center;color:var(--muted)}
   .run-empty .big{font-size:40px;margin-bottom:10px}
   .run-head{padding:16px 18px;border-bottom:1px solid var(--line)}
   .run-head h4{font-size:17px}
   .run-head p{color:var(--muted);font-size:13.5px;margin-top:5px;line-height:1.55}
   .btn{display:inline-flex;align-items:center;gap:8px;border:none;cursor:pointer;font-weight:600;
-    border-radius:10px;padding:11px 20px;font-size:14.5px;transition:transform .12s,opacity .12s,box-shadow .12s}
+    border-radius:10px;padding:11px 20px;font-size:14.5px;transition:transform .12s,opacity .12s,box-shadow .12s;font-family:inherit}
   .btn:hover{transform:translateY(-1px)}
   .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
-  .btn-primary{background:linear-gradient(135deg,var(--crimson),#b02340);color:#fff;
-    box-shadow:0 8px 22px rgba(230,57,80,.4)}
+  .btn-primary{background:linear-gradient(135deg,var(--crimson),#b02340);color:#fff;box-shadow:0 8px 22px rgba(230,57,80,.4)}
   .btn-green{background:linear-gradient(135deg,#1fae77,#14855c);color:#fff;box-shadow:0 8px 22px rgba(46,204,143,.3)}
+  .btn-violet{background:linear-gradient(135deg,var(--violet),#6a4fe0);color:#fff;box-shadow:0 8px 22px rgba(155,123,255,.35)}
   .btn-ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
   .btn-ghost:hover{border-color:#3a568a}
+  .btn-sm{padding:7px 13px;font-size:12.5px;border-radius:8px}
+
+  /* brain meters */
+  .meters{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .meter{background:rgba(10,15,30,.5);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .meter .mlabel{font-size:10.5px;letter-spacing:.7px;text-transform:uppercase;color:var(--faint)}
+  .meter .mval{font-size:14px;font-weight:700;margin:3px 0 7px}
+  .meter .bar{height:6px;border-radius:99px;background:#1b2745;overflow:hidden}
+  .meter .fill{height:100%;border-radius:99px;transition:width .8s ease}
+  .meter .mnote{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.45}
+
   .steps{padding:16px 18px 6px}
   .step{display:flex;gap:13px;padding:0 0 18px;position:relative;opacity:.32;transition:opacity .3s}
   .step::before{content:"";position:absolute;left:15px;top:34px;bottom:0;width:2px;background:var(--line)}
@@ -121,10 +142,18 @@
   .fadein{animation:fadein .45s ease both}
   @keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
+  /* thinking stream */
+  .think{margin-top:10px;border:1px solid rgba(155,123,255,.4);border-radius:11px;padding:12px 14px;
+    background:linear-gradient(160deg,rgba(155,123,255,.1),rgba(79,140,255,.04))}
+  .think .thead{font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:#bda6ff;font-weight:700;margin-bottom:8px}
+  .think .tline{font-size:13px;color:var(--muted);line-height:1.6;padding:2.5px 0;animation:fadein .4s ease both}
+  .think .tline b{color:var(--text)}
+  .think .tline::before{content:"› ";color:var(--violet);font-weight:700}
+  .think .caret{display:inline-block;width:7px;height:14px;background:var(--violet);vertical-align:-2px;animation:pulse .8s infinite}
+
   .approval-card{margin-top:12px;border:1.5px solid var(--crimson);border-radius:12px;padding:16px;
     background:linear-gradient(160deg,rgba(230,57,80,.13),rgba(230,57,80,.04));box-shadow:0 10px 28px rgba(230,57,80,.18)}
   .approval-card .ahead{display:flex;align-items:center;gap:9px;font-weight:700;font-size:14.5px;color:#ffb3bf}
-  .approval-card .ahead .lock{font-size:17px}
   .approval-card p{color:var(--text);font-size:13.5px;line-height:1.6;margin-top:8px}
   .approval-card .amount-row{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
   .amount-box{display:flex;align-items:center;gap:6px;background:rgba(10,15,30,.6);border:1px solid var(--line);
@@ -143,9 +172,33 @@
   .report td:first-child{color:var(--faint);width:150px}
   .report td:last-child{color:var(--text)}
 
-  /* ---------- tool log ---------- */
-  .log{padding:12px 14px;font-size:12.5px;max-height:640px;overflow-y:auto}
-  .log-empty{color:var(--faint);text-align:center;padding:30px 10px;line-height:1.6}
+  /* chat */
+  .chat-log{height:330px;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+  .msg{max-width:88%;padding:10px 13px;border-radius:13px;font-size:13.5px;line-height:1.6;animation:fadein .35s ease both;white-space:pre-wrap;word-break:break-word}
+  .msg.bot{background:rgba(79,140,255,.12);border:1px solid rgba(79,140,255,.3);align-self:flex-start;border-bottom-left-radius:4px}
+  .msg.user{background:rgba(230,57,80,.16);border:1px solid rgba(230,57,80,.4);align-self:flex-end;border-bottom-right-radius:4px}
+  .msg.sys{background:rgba(155,123,255,.1);border:1px dashed rgba(155,123,255,.45);align-self:stretch;max-width:100%;font-size:12.5px;color:var(--muted)}
+  .msg .who{font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--faint);display:block;margin-bottom:4px}
+  .typing{display:inline-flex;gap:4px;padding:4px 2px}
+  .typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:tb 1.1s infinite}
+  .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+  @keyframes tb{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-5px);opacity:1}}
+  .chat-input{display:flex;gap:9px;padding:12px 13px;border-top:1px solid var(--line)}
+  .chat-input input{flex:1;background:rgba(10,15,30,.6);border:1px solid var(--line);border-radius:10px;
+    padding:11px 13px;color:var(--text);font-size:13.5px;outline:none;font-family:inherit;min-width:0}
+  .chat-input input:focus{border-color:#3a568a}
+  .quick{display:flex;gap:7px;padding:0 13px 12px;flex-wrap:wrap}
+  .model-bar{padding:12px 13px;border-top:1px solid var(--line);background:rgba(10,15,30,.4)}
+  .model-bar .mrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .model-bar .minfo{font-size:12px;color:var(--muted);line-height:1.55;flex:1;min-width:170px}
+  .model-bar .minfo b{color:var(--text)}
+  .progress{height:7px;border-radius:99px;background:#1b2745;overflow:hidden;margin-top:10px;display:none}
+  .progress .pfill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--violet),var(--blue));transition:width .3s}
+  .pstatus{font-size:11.5px;color:var(--muted);margin-top:6px;display:none}
+
+  /* tool log */
+  .log{padding:12px 14px;font-size:12.5px;max-height:430px;overflow-y:auto}
+  .log-empty{color:var(--faint);text-align:center;padding:26px 10px;line-height:1.6}
   .log-entry{border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:9px;
     padding:10px 12px;margin-bottom:10px;background:rgba(10,15,30,.5)}
   .log-entry.err{border-left-color:var(--crimson)}
@@ -157,14 +210,27 @@
   .log-entry pre{white-space:pre-wrap;word-break:break-word;color:var(--muted);margin-top:7px;
     font-family:ui-monospace,Consolas,monospace;font-size:11.8px;line-height:1.55}
   .log-entry pre .k{color:#8ab4ff}
-  .log::-webkit-scrollbar{width:8px}.log::-webkit-scrollbar-thumb{background:#26365a;border-radius:8px}
 
-  /* ---------- architecture ---------- */
+  /* analytics */
   section.block{margin-top:34px}
   .block-head{margin-bottom:16px}
   .block-head h3{font-size:21px}
-  .block-head p{color:var(--muted);margin-top:5px;font-size:14px;max-width:820px;line-height:1.55}
-  .arch{display:flex;align-items:stretch;gap:0;flex-wrap:wrap}
+  .block-head p{color:var(--muted);margin-top:5px;font-size:14px;max-width:860px;line-height:1.55}
+  .charts{display:grid;grid-template-columns:1.25fr 1.25fr .8fr;gap:14px}
+  .chart-card{background:linear-gradient(165deg,var(--card2),var(--card));border:1px solid var(--line);
+    border-radius:var(--radius);padding:17px;box-shadow:var(--shadow)}
+  .chart-card h4{font-size:14.5px}
+  .chart-card .csub{font-size:12px;color:var(--muted);margin:3px 0 12px}
+  .chart-card canvas{width:100%;height:190px;display:block}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .donut-wrap{display:flex;align-items:center;gap:14px}
+  .donut-wrap canvas{width:150px;height:150px;flex:0 0 150px}
+  .kpi-list{font-size:13px;color:var(--muted);line-height:2}
+  .kpi-list b{color:var(--text);float:right;margin-left:14px}
+
+  /* architecture */
+  .arch{display:flex;align-items:stretch;flex-wrap:wrap}
   .arch-node{flex:1;min-width:170px;background:linear-gradient(165deg,var(--card2),var(--card));
     border:1px solid var(--line);border-radius:var(--radius);padding:17px;box-shadow:var(--shadow)}
   .arch-node .ic{font-size:25px}
@@ -174,7 +240,8 @@
   .arch-arrow{display:grid;place-items:center;padding:0 7px;color:var(--crimson2);font-size:20px;font-weight:700}
   .caps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
   .cap{background:linear-gradient(165deg,var(--card2),var(--card));border:1px solid var(--line);
-    border-radius:var(--radius);padding:17px;box-shadow:var(--shadow)}
+    border-radius:var(--radius);padding:17px;box-shadow:var(--shadow);transition:transform .15s}
+  .cap:hover{transform:translateY(-2px)}
   .cap.hot{border-color:rgba(230,57,80,.55)}
   .cap .ic{font-size:23px}
   .cap h4{font-size:15px;margin:8px 0 5px}
@@ -183,12 +250,16 @@
   .cap p{font-size:13px;color:var(--muted);line-height:1.6}
   .cap p b{color:var(--text)}
 
-  footer{margin-top:44px;border-top:1px solid var(--line);padding:22px;text-align:center;color:var(--faint);font-size:13px;line-height:1.7}
+  footer{margin-top:44px;border-top:1px solid var(--line);padding:22px;text-align:center;color:var(--faint);font-size:13px;line-height:1.75}
   footer b{color:var(--muted)}
 
-  @media(max-width:1180px){.grid{grid-template-columns:1fr 1fr}.panel.log-panel{grid-column:1/-1}}
-  @media(max-width:760px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}
-    .caps{grid-template-columns:1fr}.arch{flex-direction:column}.arch-arrow{transform:rotate(90deg);padding:5px 0}}
+  @media(max-width:1220px){.grid{grid-template-columns:1fr 1fr}.right-stack{grid-column:1/-1;flex-direction:row}
+    .right-stack>.panel{flex:1;min-width:0}.stats{grid-template-columns:repeat(3,1fr)}.charts{grid-template-columns:1fr 1fr}}
+  @media(max-width:800px){.grid{grid-template-columns:1fr}.right-stack{flex-direction:column}
+    .stats{grid-template-columns:1fr 1fr}.caps{grid-template-columns:1fr}.charts{grid-template-columns:1fr}
+    .arch{flex-direction:column}.arch-arrow{transform:rotate(90deg);padding:5px 0}
+    .hero h2{font-size:23px}.meters{grid-template-columns:1fr}.ticket-list{max-height:420px}
+    .chat-log{height:300px}main{padding:14px}}
 </style>
 </head>
 <body>
@@ -198,7 +269,7 @@
     <div class="logo">
       <div class="logo-mark">🤖</div>
       <div>
-        <h1>Resolve<span>AI</span></h1>
+        <h1>Resolve<span>AI</span><span class="v2">V2</span></h1>
         <p>Restaurant Support Resolution Agent</p>
       </div>
     </div>
@@ -206,6 +277,7 @@
       <span class="pill"><span class="dot"></span> Agent <b>online</b></span>
       <span class="pill"><span class="dot"></span> TrueForge harness <b>connected</b></span>
       <span class="pill"><span class="dot amber"></span> Tool Approval <b>armed</b></span>
+      <span class="pill" id="modelPill"><span class="dot violet"></span> Open model <b id="modelPillState">not loaded</b></span>
       <span class="pill">Team <b>Breaking Loop</b></span>
     </div>
   </div>
@@ -215,25 +287,37 @@
   <div class="hero">
     <div>
       <h2>Support tickets, resolved by an agent — <span class="hl">refunds only with a human's yes.</span></h2>
-      <p>ResolveAI reads a restaurant support ticket, fetches the order and billing context through MCP tools,
-         diagnoses the issue, and proposes a fix. Before any irreversible action — a refund or cancellation —
-         it <b style="color:var(--text)">pauses for human approval</b>, then executes and writes the resolution report.</p>
+      <p>ResolveAI reads a restaurant support ticket, understands its sentiment and urgency, fetches order and
+         billing context through MCP tools, reasons to a root cause, and proposes a fix. Before any irreversible
+         action it <b style="color:var(--text)">pauses for human approval</b>, then executes and writes the report.
+         V2 adds a live chat and a real <b style="color:var(--text)">open-source model running in your browser</b>.</p>
     </div>
-    <div class="cta">▶ <b style="color:var(--muted)">Try it:</b> pick a ticket → Run Agent → approve the refund.<br>Full run takes under a minute.</div>
+    <div class="cta">▶ <b style="color:var(--muted)">Try it:</b> pick a ticket → Run Agent → approve the refund.<br>
+      💬 Or ask ResolveAI anything in the chat panel.<br>
+      🧠 Load the open-source model for real in-browser AI.</div>
   </div>
 
   <div class="stats">
     <div class="stat"><div class="label">Tickets resolved</div><div class="value" id="stResolved">128</div><div class="sub">this week, agent-handled</div></div>
     <div class="stat"><div class="label">Avg resolution time</div><div class="value" id="stTime">1m 48s</div><div class="sub">vs 14 min manual <em>−87%</em></div></div>
     <div class="stat"><div class="label">Refunds approved</div><div class="value" id="stRefunds">₹18,420</div><div class="sub">every one human-approved</div></div>
+    <div class="stat"><div class="label">Approval rate</div><div class="value" id="stApproval">92%</div><div class="sub">agent proposals accepted</div></div>
     <div class="stat"><div class="label">CSAT</div><div class="value" id="stCsat">4.8 / 5</div><div class="sub">post-resolution survey</div></div>
   </div>
 
   <div class="grid">
     <!-- inbox -->
     <div class="panel">
-      <div class="panel-head"><span>🎫</span><h3>Support Inbox</h3><span class="tag" id="inboxTag">6 open</span></div>
-      <div class="panel-body" id="ticketList"></div>
+      <div class="panel-head"><span>🎫</span><h3>Support Inbox</h3><span class="tag" id="inboxTag">12 open</span></div>
+      <div class="filters" id="filters">
+        <button class="fchip on" data-f="all">All</button>
+        <button class="fchip" data-f="high">🔴 High</button>
+        <button class="fchip" data-f="billing">💳 Billing</button>
+        <button class="fchip" data-f="food">🍽️ Food</button>
+        <button class="fchip" data-f="delivery">🛵 Delivery</button>
+        <button class="fchip" data-f="safety">⚠️ Safety</button>
+      </div>
+      <div class="ticket-list" id="ticketList"></div>
     </div>
 
     <!-- agent run -->
@@ -247,14 +331,78 @@
       </div>
     </div>
 
-    <!-- tool log -->
-    <div class="panel log-panel">
-      <div class="panel-head"><span>🛠️</span><h3>MCP Tool-Call Log</h3><span class="tag">live trace</span></div>
-      <div class="log" id="toolLog">
-        <div class="log-empty">Tool calls will stream here as the agent runs.<br><span class="mono">orders-mcp · billing-mcp · notify-mcp</span></div>
+    <div class="right-stack">
+      <!-- chat -->
+      <div class="panel">
+        <div class="panel-head"><span>💬</span><h3>Chat with ResolveAI</h3><span class="tag" id="chatTag">simulated brain</span></div>
+        <div class="chat-log" id="chatLog"></div>
+        <div class="quick">
+          <button class="fchip" onclick="quickAsk('Summarise the selected ticket')">Summarise ticket</button>
+          <button class="fchip" onclick="quickAsk('Why this refund amount?')">Why this amount?</button>
+          <button class="fchip" onclick="quickAsk('What is the refund policy?')">Refund policy</button>
+          <button class="fchip" onclick="quickAsk('Draft a reply to the customer')">Draft customer reply</button>
+        </div>
+        <div class="chat-input">
+          <input id="chatInput" type="text" placeholder="Ask about the selected ticket, policy, refunds…" autocomplete="off">
+          <button class="btn btn-primary btn-sm" id="chatSend" style="padding:11px 16px">Send</button>
+        </div>
+        <div class="model-bar">
+          <div class="mrow">
+            <div class="minfo">🧠 <b>Open-source model:</b> SmolLM2-360M-Instruct (Apache-2.0) via
+              Transformers.js — runs 100% in your browser, no API key, no server. One-time ~270 MB download, then cached.</div>
+            <button class="btn btn-violet btn-sm" id="loadModelBtn">Load open-source model</button>
+          </div>
+          <div class="progress" id="modelProgress"><div class="pfill" id="modelProgressFill"></div></div>
+          <div class="pstatus" id="modelStatus"></div>
+        </div>
+      </div>
+
+      <!-- tool log -->
+      <div class="panel">
+        <div class="panel-head"><span>🛠️</span><h3>MCP Tool-Call Log</h3><span class="tag">live trace</span></div>
+        <div class="log" id="toolLog">
+          <div class="log-empty">Tool calls will stream here as the agent runs.<br><span class="mono">orders-mcp · billing-mcp · notify-mcp</span></div>
+        </div>
       </div>
     </div>
   </div>
+
+  <!-- analytics -->
+  <section class="block">
+    <div class="block-head">
+      <h3>📊 Analytics</h3>
+      <p>Live operations view — these numbers update as you resolve tickets in this session. Every refund below
+         passed through the human Tool Approval gate; nothing moved money on the agent's word alone.</p>
+    </div>
+    <div class="charts">
+      <div class="chart-card">
+        <h4>Refunds approved by category</h4>
+        <div class="csub">This week (₹) · updates live with your approvals</div>
+        <canvas id="chartRefunds"></canvas>
+        <div class="legend" id="legendRefunds"></div>
+      </div>
+      <div class="chart-card">
+        <h4>Resolution time trend</h4>
+        <div class="csub">Average minutes per ticket · agent vs manual baseline</div>
+        <canvas id="chartTime"></canvas>
+        <div class="legend"><span><i style="background:#ff5c73"></i>ResolveAI</span>
+          <span><i style="background:#64769c"></i>Manual (14 min)</span></div>
+      </div>
+      <div class="chart-card">
+        <h4>Approval outcomes</h4>
+        <div class="csub">Human decisions on agent proposals</div>
+        <div class="donut-wrap">
+          <canvas id="chartDonut" width="300" height="300"></canvas>
+          <div class="kpi-list" style="flex:1">
+            Approved <b id="kpiApproved">118</b><br>
+            Edited amount <b id="kpiEdited">9</b><br>
+            Rejected <b id="kpiRejected">3</b><br>
+            Avg refund <b id="kpiAvgRefund">₹156</b>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- architecture -->
   <section class="block">
@@ -271,7 +419,7 @@
         <p>Tool Approval gate, guardrails, tracing and memory wrap every agent step. Refunds pause here.</p></div>
       <div class="arch-arrow">→</div>
       <div class="arch-node"><div class="ic">🧠</div><h4>LLM Agent</h4>
-        <p>Diagnoses the issue, plans tool calls, drafts the resolution and the customer reply.</p></div>
+        <p>Sentiment + urgency analysis, root-cause reasoning, tool planning. Open-source SmolLM2 runs in-browser in this prototype; production routes via TrueForge.</p></div>
       <div class="arch-arrow">→</div>
       <div class="arch-node"><div class="ic">🔌</div><h4>MCP Tools &amp; Skills</h4>
         <p><span class="mono">orders-mcp</span>, <span class="mono">billing-mcp</span>, <span class="mono">notify-mcp</span> plus refund-policy and tone-of-voice Skills.</p></div>
@@ -305,97 +453,244 @@
 
 <footer>
   <b>ResolveAI</b> · Team <b>Breaking Loop</b> — Sidharth D (lead), Navaneeth Krishna, Irfan Nizar, Sangeeth S<br>
-  Code Relay 5.0 · IIT Bhubaneswar · Agentic AI × TrueFoundry track · Prototype with simulated restaurant data — no real payments are processed.
+  Code Relay 5.0 · IIT Bhubaneswar · Agentic AI × TrueFoundry track · Prototype with simulated restaurant data — no real payments are processed.<br>
+  Open-source AI: <b>SmolLM2-360M-Instruct</b> by Hugging Face (Apache-2.0 licence), ONNX build
+  <span class="mono">onnx-community/SmolLM2-360M-Instruct-ONNX</span>, run in-browser via
+  <b>Transformers.js</b> (Apache-2.0). No API keys anywhere in this page.
 </footer>
 
 <script>
 "use strict";
-/* ============================== data ============================== */
+/* ================================================================
+   ResolveAI V2 — single-file prototype
+   Brain: sentiment/urgency analysis + root-cause reasoning stream
+   + optional open-source SmolLM2 model in-browser (Transformers.js)
+   All restaurant data is simulated. No API keys. No real payments.
+   ================================================================ */
 const TICKETS = [
-  {
-    id:"T-1042", title:"Wrong item delivered", customer:"Ananya R.", orderId:"ORD-88231",
-    restaurant:"Spice Route Kitchen", amount:549, priority:"high", status:"open",
+  { id:"T-1042", title:"Wrong item delivered", customer:"Ananya R.", orderId:"ORD-88231",
+    restaurant:"Spice Route Kitchen", amount:549, priority:"high", status:"open", category:"food",
     complaint:"I ordered paneer butter masala but received chicken curry. I'm vegetarian — this is unacceptable. I want a full refund.",
-    order:{items:["Paneer Butter Masala ×1","Butter Naan ×2","Jeera Rice ×1"], placed:"19:42", delivered:"20:31", status:"delivered", channel:"app"},
-    billing:{paid:549, method:"UPI", paymentId:"pay_Nx82Kd91", refunds:0},
-    diagnosis:"Kitchen dispatch log shows the bag was swapped with ORD-88229 (chicken curry) at pickup. Customer is vegetarian — policy class: <b>wrong-item, full refund + apology</b>. No re-delivery requested.",
-    proposal:{action:"process_refund", amount:549, reason:"Full refund — wrong item delivered (vegetarian customer served non-veg). Plus ₹100 goodwill credit on next order."},
-    reportNote:"Bag-swap confirmed against dispatch log; kitchen notified via notify-mcp."
-  },
-  {
-    id:"T-1043", title:"Refund for cancelled order not received", customer:"Rohan M.", orderId:"ORD-88107",
-    restaurant:"Burger Barn", amount:379, priority:"med", status:"open",
-    complaint:"Order was cancelled by the restaurant yesterday but ₹379 still hasn't come back to my card.",
-    order:{items:["Smash Burger ×1","Peri Peri Fries ×1","Cold Coffee ×1"], placed:"13:05", delivered:"—", status:"cancelled_by_restaurant", channel:"app"},
-    billing:{paid:379, method:"Credit card", paymentId:"pay_Qw47Lm02", refunds:0},
+    order:{items:["Paneer Butter Masala ×1","Butter Naan ×2","Jeera Rice ×1"],placed:"19:42",delivered:"20:31",status:"delivered"},
+    billing:{paid:549,method:"UPI",paymentId:"pay_Nx82Kd91",refunds:0},
+    think:["Complaint mentions <b>vegetarian + chicken</b> — dietary violation, high emotional weight.",
+      "Order items vs delivered item mismatch. Checking dispatch log for a bag swap…",
+      "Dispatch log: this bag was swapped with ORD-88229 at rider pickup. Root cause = <b>pickup bag-swap</b>, not kitchen error.",
+      "Policy class: wrong-item + dietary violation → <b>full refund + goodwill credit</b>. No re-delivery requested."],
+    diagnosis:"Kitchen dispatch log shows the bag was swapped with ORD-88229 (chicken curry) at pickup. Customer is vegetarian — policy class: <b>wrong-item, full refund + apology</b>.",
+    proposal:{action:"process_refund",amount:549,reason:"Full refund — wrong item delivered (vegetarian customer served non-veg). Plus ₹100 goodwill credit on next order."},
+    reportNote:"Bag-swap confirmed against dispatch log; kitchen notified via notify-mcp.", confidence:96 },
+  { id:"T-1043", title:"Refund for cancelled order not received", customer:"Rohan M.", orderId:"ORD-88107",
+    restaurant:"Burger Barn", amount:379, priority:"med", status:"open", category:"billing",
+    complaint:"Order was cancelled by the restaurant yesterday but ₹379 still hasn't come back to my card. Please check urgently.",
+    order:{items:["Smash Burger ×1","Peri Peri Fries ×1","Cold Coffee ×1"],placed:"13:05",delivered:"—",status:"cancelled_by_restaurant"},
+    billing:{paid:379,method:"Credit card",paymentId:"pay_Qw47Lm02",refunds:0},
+    think:["Order status = cancelled_by_restaurant, but payment shows <b>captured</b>.",
+      "Refund ledger for this payment: <b>0 refunds</b>. The auto-refund job never fired.",
+      "Root cause = stuck auto-refund after out-of-stock cancellation.",
+      "Policy: restaurant-cancelled + captured payment → <b>full refund, no discretion</b>."],
     diagnosis:"Order cancelled by restaurant (item out of stock) but the auto-refund job never fired — payment still captured, <b>zero refunds on record</b>. Customer is owed the full amount.",
-    proposal:{action:"process_refund", amount:379, reason:"Full refund — restaurant-cancelled order, captured payment never reversed."},
-    reportNote:"Stuck auto-refund flagged to platform ops; customer informed of 3–5 day bank timeline."
-  },
-  {
-    id:"T-1044", title:"Charged twice for one order", customer:"Priya S.", orderId:"ORD-88355",
-    restaurant:"Dragon Wok", amount:864, priority:"high", status:"open", failure:true,
-    complaint:"My bank shows two debits of ₹864 for the same order. Please reverse the duplicate immediately.",
-    order:{items:["Hakka Noodles ×2","Manchurian ×1","Spring Rolls ×1"], placed:"20:14", delivered:"21:02", status:"delivered", channel:"app"},
-    billing:{paid:864, method:"Debit card", paymentId:"pay_Zk19Rt55", refunds:0, duplicateCharge:true},
+    proposal:{action:"process_refund",amount:379,reason:"Full refund — restaurant-cancelled order, captured payment never reversed."},
+    reportNote:"Stuck auto-refund flagged to platform ops; customer informed of 3–5 day bank timeline.", confidence:99 },
+  { id:"T-1044", title:"Charged twice for one order", customer:"Priya S.", orderId:"ORD-88355",
+    restaurant:"Dragon Wok", amount:864, priority:"high", status:"open", category:"billing", failure:true,
+    complaint:"My bank shows two debits of ₹864 for the same order. Please reverse the duplicate immediately, this is very frustrating.",
+    order:{items:["Hakka Noodles ×2","Manchurian ×1","Spring Rolls ×1"],placed:"20:14",delivered:"21:02",status:"delivered"},
+    billing:{paid:864,method:"Debit card",paymentId:"pay_Zk19Rt55",refunds:0},
+    think:["Customer claims <b>two debits, one order</b>. Verifying captures on the payment…",
+      "Two captures found: pay_Zk19Rt55 and pay_Zk19Rt56, <b>41 seconds apart</b> — classic gateway retry.",
+      "Order delivered once, so exactly one capture is legitimate.",
+      "Root cause = duplicate capture on gateway retry. Reverse the second capture only."],
     diagnosis:"Two captures against one order: <b>pay_Zk19Rt55</b> and a duplicate <b>pay_Zk19Rt56</b> 41 seconds later (gateway retry). One ₹864 capture must be reversed; the delivered order stays paid.",
-    proposal:{action:"process_refund", amount:864, reason:"Reverse duplicate capture pay_Zk19Rt56 — customer charged twice for ORD-88355."},
-    reportNote:"Duplicate capture traced to gateway retry; idempotency key recommended to payments team."
-  },
-  {
-    id:"T-1045", title:"Delivery 55 minutes late, food cold", customer:"Arjun K.", orderId:"ORD-88401",
-    restaurant:"Pizza Piazza", amount:729, priority:"med", status:"open",
-    complaint:"Pizza arrived almost an hour late and completely cold. This is the second time this month.",
-    order:{items:["Farmhouse Pizza (M) ×1","Garlic Bread ×1","Coke 750ml ×1"], placed:"19:20", delivered:"20:47", status:"delivered_late", channel:"app"},
-    billing:{paid:729, method:"UPI", paymentId:"pay_Hd63Pw18", refunds:0},
-    diagnosis:"Rider GPS shows a 38-minute stall at a wrong address pin. Late-delivery policy: <b>30% compensation</b> for &gt;45 min delay. Repeat issue for this customer (memory: T-0987) — add goodwill credit.",
-    proposal:{action:"process_refund", amount:219, reason:"30% late-delivery compensation (₹219 of ₹729) + ₹75 goodwill credit — second late order this month."},
-    reportNote:"Address pin corrected in customer profile; rider route anomaly logged."
-  },
-  {
-    id:"T-1046", title:"Missing item in order", customer:"Sneha V.", orderId:"ORD-88412",
-    restaurant:"Dosa District", amount:448, priority:"low", status:"open",
+    proposal:{action:"process_refund",amount:864,reason:"Reverse duplicate capture pay_Zk19Rt56 — customer charged twice for ORD-88355."},
+    reportNote:"Duplicate capture traced to gateway retry; idempotency key recommended to payments team.", confidence:98 },
+  { id:"T-1045", title:"Delivery 55 minutes late, food cold", customer:"Arjun K.", orderId:"ORD-88401",
+    restaurant:"Pizza Piazza", amount:729, priority:"med", status:"open", category:"delivery",
+    complaint:"Pizza arrived almost an hour late and completely cold. This is the second time this month, really disappointed.",
+    order:{items:["Farmhouse Pizza (M) ×1","Garlic Bread ×1","Coke 750ml ×1"],placed:"19:20",delivered:"20:47",status:"delivered_late"},
+    billing:{paid:729,method:"UPI",paymentId:"pay_Hd63Pw18",refunds:0},
+    think:["Placed 19:20, delivered 20:47 → <b>87 minutes</b> against a 35-minute promise.",
+      "Rider GPS: 38-minute stall at a wrong address pin. Root cause = <b>bad pin + no reroute</b>.",
+      "Memory recall: same customer had a late order in T-0987 — <b>repeat failure</b>, churn risk.",
+      "Policy: >45 min late → 30% compensation; repeat issue → add goodwill credit."],
+    diagnosis:"Rider GPS shows a 38-minute stall at a wrong address pin. Late-delivery policy: <b>30% compensation</b> for >45 min delay. Repeat issue for this customer (memory: T-0987) — add goodwill credit.",
+    proposal:{action:"process_refund",amount:219,reason:"30% late-delivery compensation (₹219 of ₹729) + ₹75 goodwill credit — second late order this month."},
+    reportNote:"Address pin corrected in customer profile; rider route anomaly logged.", confidence:93 },
+  { id:"T-1046", title:"Missing item in order", customer:"Sneha V.", orderId:"ORD-88412",
+    restaurant:"Dosa District", amount:448, priority:"low", status:"open", category:"food",
     complaint:"Masala dosa and filter coffee arrived, but the idli plate I paid for was missing from the bag.",
-    order:{items:["Masala Dosa ×1","Idli Plate (4 pc) ×1","Filter Coffee ×2"], placed:"08:31", delivered:"09:04", status:"delivered", channel:"app"},
-    billing:{paid:448, method:"Wallet", paymentId:"pay_Mn05Bx77", refunds:0},
+    order:{items:["Masala Dosa ×1","Idli Plate (4 pc) ×1","Filter Coffee ×2"],placed:"08:31",delivered:"09:04",status:"delivered"},
+    billing:{paid:448,method:"Wallet",paymentId:"pay_Mn05Bx77",refunds:0},
+    think:["3 items ordered, customer reports 2 received. Checking packing checklist photo…",
+      "Packing photo shows <b>2 of 3 items</b> bagged — idli plate never packed.",
+      "Root cause = packing miss at restaurant counter.",
+      "Policy: missing item → refund that item's value only (₹120), rest of order was fine."],
     diagnosis:"Packing checklist photo shows only 2 of 3 items bagged. Missing-item policy: <b>refund the missing item's value</b> (idli plate ₹120) — rest of order was fine.",
-    proposal:{action:"process_refund", amount:120, reason:"Partial refund ₹120 — idli plate paid for but not packed."},
-    reportNote:"Packing checklist mismatch sent to restaurant QA."
-  },
-  {
-    id:"T-1047", title:"Allergy warning ignored", customer:"Vikram T.", orderId:"ORD-88420",
-    restaurant:"Green Bowl Salads", amount:515, priority:"high", status:"open",
-    complaint:"I clearly wrote 'no peanuts — severe allergy' and the salad still had peanut garnish. Luckily I noticed before eating.",
-    order:{items:["Quinoa Crunch Salad ×1","Detox Juice ×1"], placed:"12:47", delivered:"13:29", status:"delivered", channel:"app"},
-    billing:{paid:515, method:"UPI", paymentId:"pay_Ty88Qa31", refunds:0},
+    proposal:{action:"process_refund",amount:120,reason:"Partial refund ₹120 — idli plate paid for but not packed."},
+    reportNote:"Packing checklist mismatch sent to restaurant QA.", confidence:95 },
+  { id:"T-1047", title:"Allergy warning ignored", customer:"Vikram T.", orderId:"ORD-88420",
+    restaurant:"Green Bowl Salads", amount:515, priority:"high", status:"open", category:"safety",
+    complaint:"I clearly wrote 'no peanuts — severe allergy' and the salad still had peanut garnish. Luckily I noticed before eating. This could have killed me.",
+    order:{items:["Quinoa Crunch Salad ×1","Detox Juice ×1"],placed:"12:47",delivered:"13:29",status:"delivered"},
+    billing:{paid:515,method:"UPI",paymentId:"pay_Ty88Qa31",refunds:0},
+    think:["<b>SAFETY CLASS</b>: allergen + severe allergy keywords. Escalation path armed.",
+      "Order note carried the allergy warning; kitchen ticket shows it was <b>not flagged</b> on the KDS.",
+      "Root cause = allergen note not surfaced to kitchen display. Systemic, not one-off.",
+      "Policy: safety class → full refund + supervisor escalation + restaurant allergen audit."],
     diagnosis:"Order note carried the allergy warning; kitchen ticket shows it was <b>not flagged</b> on the KDS. Safety-class ticket: full refund, supervisor escalation, restaurant audit. No injury reported.",
-    proposal:{action:"process_refund", amount:515, reason:"Full refund — allergy instruction ignored (safety class). Escalate restaurant for allergen-process audit."},
-    reportNote:"Safety escalation raised; allergen flagging gap reported to restaurant ops."
-  }
+    proposal:{action:"process_refund",amount:515,reason:"Full refund — allergy instruction ignored (safety class). Escalate restaurant for allergen-process audit."},
+    reportNote:"Safety escalation raised; allergen flagging gap reported to restaurant ops.", confidence:97 },
+  { id:"T-1048", title:"Coupon fraud suspected on account", customer:"Kiran D.", orderId:"ORD-88433",
+    restaurant:"Sushi Sensei", amount:1199, priority:"med", status:"open", category:"billing",
+    complaint:"My ₹300 welcome coupon was applied but the final bill still charged me full price. Either honour it or refund the difference.",
+    order:{items:["Salmon Nigiri Set ×1","Miso Soup ×1","Edamame ×1"],placed:"20:02",delivered:"20:51",status:"delivered"},
+    billing:{paid:1199,method:"Credit card",paymentId:"pay_Fr21Zx64",refunds:0},
+    think:["Coupon WELCOME300 applied at checkout, but capture = full ₹1,199. Checking coupon ledger…",
+      "Coupon was <b>already redeemed</b> on ORD-87990 last week — single-use, correctly rejected at capture.",
+      "But checkout UI showed it as applied — <b>misleading UX</b>, customer acted in good faith.",
+      "Policy: platform UX fault → honour the ₹300 as goodwill, flag coupon UI bug."],
+    diagnosis:"Coupon was already redeemed last week (single-use), but the checkout UI still showed it applied — <b>platform UX fault</b>. Customer charged full price despite a valid-looking discount.",
+    proposal:{action:"process_refund",amount:300,reason:"Honour ₹300 coupon value — checkout UI showed discount applied but capture was full price (platform fault)."},
+    reportNote:"Coupon UI state bug filed; customer coupon marked explained in account notes.", confidence:88 },
+  { id:"T-1049", title:"VIP customer — third bad experience", customer:"Meera J. ⭐ VIP", orderId:"ORD-88441",
+    restaurant:"Truffle & Thyme", amount:2450, priority:"high", status:"open", category:"food",
+    complaint:"I order here every week and this is the third time my steak arrived well-done when I asked medium-rare. I expect better for ₹2,450.",
+    order:{items:["Grilled Steak ×1","Truffle Mash ×1","House Wine (glass) ×1"],placed:"21:10",delivered:"22:05",status:"delivered"},
+    billing:{paid:2450,method:"Credit card",paymentId:"pay_Vp09Qw83",refunds:0},
+    think:["VIP tier, 41 orders, lifetime value high. Memory: <b>two prior doneness complaints</b>.",
+      "Kitchen ticket shows 'medium-rare' printed correctly — execution error at grill station.",
+      "Amount ₹2,450 crosses the <b>₹2,000 supervisor threshold</b> — approval card will flag it.",
+      "Policy: VIP repeat failure → refund the steak (₹1,450) + manager callback, keep the rest."],
+    diagnosis:"VIP customer, third doneness failure. Kitchen ticket was correct — grill execution error. Steak portion ₹1,450 of ₹2,450; amount crosses supervisor threshold, flagged for reviewer.",
+    proposal:{action:"process_refund",amount:1450,reason:"Refund steak portion ₹1,450 — third doneness failure for VIP customer. Plus manager callback and dessert on next visit."},
+    reportNote:"VIP retention playbook triggered; grill station retraining note sent.", confidence:90 },
+  { id:"T-1050", title:"Billing mismatch — GST charged twice", customer:"Deepak N.", orderId:"ORD-88452",
+    restaurant:"Curry House", amount:672, priority:"med", status:"open", category:"billing",
+    complaint:"The invoice shows GST added twice — once in the item price and again as a separate line. My bill should be ₹672, not ₹732.",
+    order:{items:["Butter Chicken ×1","Garlic Naan ×2","Biryani ×1"],placed:"19:55",delivered:"20:40",status:"delivered"},
+    billing:{paid:732,method:"UPI",paymentId:"pay_Gs55Mn20",refunds:0},
+    think:["Invoice line items: subtotal ₹672 <b>inclusive of GST</b>, plus a second GST line ₹60.",
+      "Restaurant menu prices are GST-inclusive — the extra line is a <b>POS configuration error</b>.",
+      "Overcharge = exactly ₹60. Other orders from this outlet today may be affected.",
+      "Policy: billing error → refund the overcharged amount, alert outlet to fix POS tax config."],
+    diagnosis:"Menu prices are GST-inclusive, but the POS added GST again as a separate ₹60 line — <b>tax configuration error</b>. Customer overcharged by exactly ₹60.",
+    proposal:{action:"process_refund",amount:60,reason:"Refund ₹60 — GST double-charged due to POS tax configuration error."},
+    reportNote:"Outlet POS tax config flagged; same-day orders queued for audit.", confidence:94 },
+  { id:"T-1051", title:"Rude delivery rider behaviour", customer:"Farah A.", orderId:"ORD-88460",
+    restaurant:"Noodle Nest", amount:386, priority:"med", status:"open", category:"delivery",
+    complaint:"The rider shouted at my elderly mother for taking time to open the door and threw the bag on the step. Food was fine but this behaviour is shameful.",
+    order:{items:["Pad Thai ×1","Thai Iced Tea ×1"],placed:"18:22",delivered:"19:01",status:"delivered"},
+    billing:{paid:386,method:"Wallet",paymentId:"pay_Rd34Ty91",refunds:0},
+    think:["Food/order itself fine — complaint is <b>rider conduct</b>, not product.",
+      "Rider record: 2 prior conduct warnings. Pattern, not an isolated bad day.",
+      "No refund policy covers conduct, but goodwill + <b>disciplinary escalation</b> is the playbook.",
+      "Propose delivery-fee refund (₹49) + formal warning + apology call."],
+    diagnosis:"Order delivered correctly; complaint is rider conduct toward an elderly customer. Rider has 2 prior warnings — pattern behaviour requiring disciplinary escalation, plus goodwill gesture.",
+    proposal:{action:"process_refund",amount:49,reason:"Refund delivery fee ₹49 as goodwill — rider misconduct. Formal warning issued, apology call scheduled."},
+    reportNote:"Rider conduct case opened with delivery ops; customer apology call booked.", confidence:86 },
+  { id:"T-1052", title:"App crashed during payment", customer:"Nikhil P.", orderId:"ORD-88471",
+    restaurant:"Taco Theory", amount:458, priority:"high", status:"open", category:"billing",
+    complaint:"The app crashed while paying, money left my account, but no order was placed. ₹458 gone and no food. Fix this now.",
+    order:{items:["— no order created —"],placed:"20:37",delivered:"—",status:"payment_orphaned"},
+    billing:{paid:458,method:"UPI",paymentId:"pay_Cr77Ui12",refunds:0},
+    think:["Payment captured ₹458, but <b>no order record exists</b> — orphaned payment.",
+      "App crash log at 20:37 matches the capture timestamp. Order creation never completed.",
+      "Root cause = crash between capture and order-commit; no idempotency recovery ran.",
+      "Policy: orphaned payment → <b>full automatic reversal</b>, customer never received anything."],
+    diagnosis:"App crashed between payment capture and order creation — <b>orphaned payment</b> of ₹458 with no order. Customer paid for nothing; full reversal owed.",
+    proposal:{action:"process_refund",amount:458,reason:"Full reversal ₹458 — orphaned payment, app crashed before order creation."},
+    reportNote:"Crash signature sent to app team; orphaned-payment sweeper job recommended.", confidence:98 },
+  { id:"T-1053", title:"Partial refund dispute — quality", customer:"Latha S.", orderId:"ORD-88488",
+    restaurant:"Biryani Blues", amount:899, priority:"low", status:"open", category:"food",
+    complaint:"Biryani was stale and reheated, tasted off. I ate a few bites only. I want at least half my money back, not a small coupon.",
+    order:{items:["Chicken Biryani (family) ×1","Raita ×2","Gulab Jamun ×4"],placed:"13:15",delivered:"14:02",status:"delivered"},
+    billing:{paid:899,method:"UPI",paymentId:"pay_Bb66As45",refunds:0},
+    think:["Quality complaint, subjective — checking outlet quality signals today…",
+      "This outlet has <b>4 stale-food complaints today</b> — batch issue likely, corroborates customer.",
+      "Customer consumed a small portion; sides/dessert unaffected.",
+      "Policy: corroborated quality failure → 50% refund of the main item (₹450)."],
+    diagnosis:"Outlet has 4 stale-food complaints today — corroborated batch quality issue. Customer ate only a few bites; sides were fine. 50% refund of the order value is policy-consistent.",
+    proposal:{action:"process_refund",amount:450,reason:"50% refund ₹450 — corroborated stale-food batch issue at outlet today."},
+    reportNote:"Outlet batch quality alert raised; remaining batch pulled from sale.", confidence:84 }
 ];
 
-const state = { selected:null, running:false, resolved:128, refundTotal:18420, runStart:0 };
+/* ============================== brain: sentiment + urgency ============================== */
+const NEG = ["unacceptable","frustrating","disappointed","shameful","stale","cold","late","wrong","missing","ignored",
+  "severe","allergy","killed","crashed","gone","shouted","threw","fraud","twice","never","still hasn't","bad","off"];
+const POS = ["please","thank","luckily","fine","good","love","great"];
+const URGENT = ["immediately","urgent","now","severe","allergy","killed","elderly","gone","third time","second time"];
+function analyse(t){
+  const text = t.complaint.toLowerCase();
+  let score = 0; const hits = [];
+  NEG.forEach(w=>{ if(text.includes(w)){ score -= 1; hits.push(w); } });
+  POS.forEach(w=>{ if(text.includes(w)) score += 0.6; });
+  if(/!/.test(t.complaint)) score -= 0.5;
+  const sentiment = Math.max(-1, Math.min(1, score/4));            // -1 angry … +1 happy
+  let urgency = t.priority==="high" ? 0.75 : t.priority==="med" ? 0.5 : 0.28;
+  URGENT.forEach(w=>{ if(text.includes(w)) urgency += 0.07; });
+  if(t.category==="safety") urgency = Math.max(urgency, 0.95);
+  urgency = Math.min(1, urgency);
+  const sLabel = sentiment < -0.55 ? "😠 Angry" : sentiment < -0.2 ? "😟 Frustrated" : sentiment < 0.15 ? "😐 Neutral" : "🙂 Calm";
+  const uLabel = urgency > 0.8 ? "🔴 Critical" : urgency > 0.6 ? "🟠 High" : urgency > 0.4 ? "🟡 Medium" : "🟢 Low";
+  return { sentiment, urgency, sLabel, uLabel, hits:hits.slice(0,4) };
+}
+TICKETS.forEach(t => t.brain = analyse(t));
+
+const state = { selected:null, running:false, filter:"all",
+  resolved:128, refundTotal:18420, approved:118, edited:9, rejected:3,
+  refundByCat:{billing:7240, food:6120, delivery:3980, safety:1080},
+  timeTrend:[3.4,3.1,2.9,2.6,2.4,2.2,2.0,1.9,1.8], runStart:0 };
 const $ = id => document.getElementById(id);
-const inr = n => "₹" + n.toLocaleString("en-IN");
+const inr = n => "₹" + Math.round(n).toLocaleString("en-IN");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const now = () => new Date().toLocaleTimeString("en-IN",{hour12:false});
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+function json(obj){ return esc(JSON.stringify(obj,null,2)).replace(/"([^"]+)":/g,'<span class="k">"$1"</span>:'); }
+const stripTags = s => s.replace(/<[^>]+>/g,"");
 
 /* ============================== inbox ============================== */
 function renderTickets(){
-  $("ticketList").innerHTML = TICKETS.map(t => `
+  const list = TICKETS.filter(t =>
+    state.filter==="all" ? true :
+    state.filter==="high" ? t.priority==="high" : t.category===state.filter);
+  $("ticketList").innerHTML = list.map((t,i) => `
     <div class="ticket ${state.selected===t.id?"selected":""} ${t.status==="resolved"?"resolved":""}"
-         onclick="selectTicket('${t.id}')">
+         style="animation-delay:${i*40}ms" onclick="selectTicket('${t.id}')">
       <div class="row1">
         <span class="tid mono">${t.id}</span>
         <span class="badge ${t.priority}">${t.priority}</span>
+        <span class="badge cat">${t.category}</span>
         <span class="badge ${t.status==="resolved"?"done":t.status==="running"?"running":"open"}">${t.status}</span>
         <span class="amt">${inr(t.amount)}</span>
       </div>
       <h4>${t.title}</h4>
-      <div class="meta">${t.customer} · ${t.restaurant}<br><span class="mono">${t.orderId}</span></div>
-    </div>`).join("");
-  const open = TICKETS.filter(t=>t.status==="open").length;
-  $("inboxTag").textContent = open + " open";
+      <div class="meta">${t.customer} · ${t.restaurant}<br>
+        <span class="mono">${t.orderId}</span> · ${t.brain.sLabel} · urgency ${t.brain.uLabel.split(" ")[1]}</div>
+    </div>`).join("") || `<div class="log-empty">No tickets in this filter.</div>`;
+  $("inboxTag").textContent = TICKETS.filter(t=>t.status==="open").length + " open";
+}
+$("filters").addEventListener("click", e => {
+  const b = e.target.closest(".fchip"); if(!b) return;
+  document.querySelectorAll("#filters .fchip").forEach(c=>c.classList.remove("on"));
+  b.classList.add("on"); state.filter = b.dataset.f; renderTickets();
+});
+
+function metersHTML(t){
+  const b = t.brain;
+  const sPct = Math.round((b.sentiment+1)/2*100);
+  const sColor = b.sentiment < -0.2 ? "var(--crimson)" : b.sentiment < 0.15 ? "var(--amber)" : "var(--green)";
+  const uColor = b.urgency > 0.8 ? "var(--crimson)" : b.urgency > 0.55 ? "var(--amber)" : "var(--blue)";
+  return `<div class="meters">
+    <div class="meter"><div class="mlabel">Sentiment</div><div class="mval">${b.sLabel}</div>
+      <div class="bar"><div class="fill" style="width:${sPct}%;background:${sColor}"></div></div>
+      <div class="mnote">Signals: ${b.hits.length?b.hits.join(", "):"none strong"}</div></div>
+    <div class="meter"><div class="mlabel">Urgency</div><div class="mval">${b.uLabel}</div>
+      <div class="bar"><div class="fill" style="width:${Math.round(b.urgency*100)}%;background:${uColor}"></div></div>
+      <div class="mnote">${t.category==="safety"?"Safety class — fast-tracked":t.priority+" priority queue"}</div></div>
+    <div class="meter"><div class="mlabel">Agent confidence</div><div class="mval">${t.confidence}%</div>
+      <div class="bar"><div class="fill" style="width:${t.confidence}%;background:var(--violet)"></div></div>
+      <div class="mnote">Diagnosis certainty after tool checks</div></div>
+  </div>`;
 }
 
 function selectTicket(id){
@@ -408,10 +703,12 @@ function selectTicket(id){
     <div class="run-head fadein">
       <h4>${t.title}</h4>
       <p><b style="color:var(--text)">${t.customer}</b> · ${t.restaurant} · <span class="mono">${t.orderId}</span> · ${inr(t.amount)}</p>
-      <p style="margin-top:9px;font-style:italic">“${t.complaint}”</p>
-      <div style="margin-top:15px">
+      <p style="margin-top:9px;font-style:italic">“${esc(t.complaint)}”</p>
+      ${metersHTML(t)}
+      <div style="margin-top:15px;display:flex;gap:10px;flex-wrap:wrap">
         <button class="btn btn-primary" id="runBtn" onclick="runAgent('${t.id}')" ${t.status==="resolved"?"disabled":""}>
           ${t.status==="resolved" ? "✓ Already resolved" : "▶ Run Agent"}</button>
+        <button class="btn btn-ghost" onclick="quickAsk('Summarise the selected ticket')">💬 Ask chat about this</button>
       </div>
     </div>
     <div id="stepsArea"></div>
@@ -429,23 +726,18 @@ function logTool(tool, body, cls=""){
   log.appendChild(div);
   log.scrollTop = log.scrollHeight;
 }
-const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
-function json(obj){
-  return esc(JSON.stringify(obj,null,2)).replace(/"([^"]+)":/g,'<span class="k">"$1"</span>:');
-}
 
 /* ============================== agent run ============================== */
 const STEPS = [
-  {icon:"🎫", title:"Ticket received"},
+  {icon:"🎫", title:"Ticket received — sentiment & urgency analysis"},
   {icon:"🧾", title:"Fetch order context"},
   {icon:"💳", title:"Fetch billing & payment"},
-  {icon:"🧠", title:"Diagnose"},
+  {icon:"🧠", title:"Root-cause reasoning"},
   {icon:"📝", title:"Propose resolution"},
   {icon:"✋", title:"Tool Approval — human in the loop", approval:true},
   {icon:"⚡", title:"Execute approved action"},
   {icon:"✅", title:"Resolution report"}
 ];
-
 function renderSteps(){
   $("stepsArea").innerHTML = `<div class="steps">` + STEPS.map((s,i)=>`
     <div class="step ${s.approval?"approval":""}" id="step-${i}">
@@ -454,30 +746,54 @@ function renderSteps(){
     </div>`).join("") + `</div>`;
 }
 function setStep(i, mode, desc){
-  const el = $("step-"+i);
+  const el = $("step-"+i); if(!el) return;
   el.className = "step" + (STEPS[i].approval?" approval":"") + " " + mode;
   if(desc !== undefined) $("stepdesc-"+i).innerHTML = desc;
   el.scrollIntoView({behavior:"smooth", block:"nearest"});
 }
 const working = txt => `<span class="spinner"></span>&nbsp; ${txt}`;
 
+async function thinkStream(t){
+  const box = document.createElement("div");
+  box.className = "think";
+  box.innerHTML = `<div class="thead">🧠 Agent reasoning stream</div><div class="tlines"></div>`;
+  $("stepdesc-3").appendChild(box);
+  const lines = box.querySelector(".tlines");
+  for(const line of t.think){
+    await sleep(620);
+    const d = document.createElement("div");
+    d.className = "tline"; d.innerHTML = line;
+    lines.appendChild(d);
+    box.scrollIntoView({behavior:"smooth", block:"nearest"});
+  }
+  const caret = document.createElement("div");
+  caret.className = "tline";
+  caret.innerHTML = `Root cause locked · confidence <b>${t.confidence}%</b> · drafting proposal <span class="caret"></span>`;
+  await sleep(500); lines.appendChild(caret);
+  await sleep(450); caret.querySelector(".caret")?.remove();
+}
+
 async function runAgent(id){
   const t = TICKETS.find(x=>x.id===id);
   if(state.running || t.status==="resolved") return;
-  state.running = true;
-  state.runStart = Date.now();
-  t.status = "running";
-  renderTickets();
+  state.running = true; state.runStart = Date.now();
+  t.status = "running"; renderTickets();
   $("runBtn").disabled = true;
   $("runTag").textContent = "running";
   renderSteps();
 
-  /* 1 ticket */
-  setStep(0,"active",working("Reading ticket and customer history…"));
-  await sleep(650);
-  logTool("memory.recall", json({customer:t.customer, past_tickets: t.id==="T-1045"?1:0,
-    note: t.id==="T-1045" ? "repeat late-delivery (T-0987)" : "no open disputes"}), "ok");
-  setStep(0,"done",`Ticket <b>${t.id}</b> classified: <b>${t.title.toLowerCase()}</b>, priority ${t.priority}. Customer history recalled.`);
+  /* 1 ticket + brain */
+  setStep(0,"active",working("Reading ticket, scoring sentiment and urgency…"));
+  await sleep(700);
+  logTool("brain.analyse_ticket", json({ticket:t.id, category:t.category,
+    sentiment:t.brain.sLabel.replace(/^[^ ]+ /,"").toLowerCase(),
+    sentiment_score:+t.brain.sentiment.toFixed(2),
+    urgency:+t.brain.urgency.toFixed(2), signals:t.brain.hits}), "ok");
+  logTool("memory.recall", json({customer:t.customer,
+    note: t.id==="T-1045" ? "repeat late-delivery (T-0987)" :
+          t.id==="T-1049" ? "VIP, 41 orders, 2 prior doneness complaints" :
+          t.id==="T-1051" ? "rider has 2 prior conduct warnings" : "no open disputes"}), "ok");
+  setStep(0,"done",`Ticket <b>${t.id}</b> classified <b>${t.category}</b> · sentiment <b>${t.brain.sLabel}</b> · urgency <b>${t.brain.uLabel}</b>. Customer history recalled.`);
 
   /* 2 order */
   setStep(1,"active",working("Calling orders-mcp…"));
@@ -486,33 +802,37 @@ async function runAgent(id){
     json({items:t.order.items, placed:t.order.placed, delivered:t.order.delivered, status:t.order.status}), "ok");
   setStep(1,"done",`Order <b>${t.orderId}</b> — ${t.order.items.join(", ")}. Status: <b>${t.order.status.replace(/_/g," ")}</b>.`);
 
-  /* 3 billing (failure scenario on T-1044) */
+  /* 3 billing (failure drill on T-1044) */
   setStep(2,"active",working("Calling billing-mcp…"));
   await sleep(800);
   if(t.failure){
     logTool("billing-mcp.get_billing", json({order_id:t.orderId}) +
       "\n✗ ERROR: gateway timeout after 3000ms (attempt 1/3)", "err");
-    setStep(2,"active",working("Billing gateway timed out — retrying with backoff (attempt 2/3)…"));
-    await sleep(1100);
+    setStep(2,"active",working("⚠️ Billing gateway timed out — retrying with backoff (attempt 2/3)…"));
+    await sleep(1150);
     logTool("billing-mcp.get_billing", "retry after 800ms backoff →\n" +
       json({paid:t.billing.paid, method:t.billing.method, captures:["pay_Zk19Rt55","pay_Zk19Rt56"], refunds:t.billing.refunds}), "warn");
-    setStep(2,"done",`Recovered after retry. Paid <b>${inr(t.billing.paid)}</b> via ${t.billing.method} — but <b>two captures</b> found for one order.`);
+    setStep(2,"done",`Recovered after retry ✓. Paid <b>${inr(t.billing.paid)}</b> via ${t.billing.method} — but <b>two captures</b> found for one order.`);
   } else {
     logTool("billing-mcp.get_billing", json({order_id:t.orderId}) + "\n→ " +
       json({paid:t.billing.paid, method:t.billing.method, payment_id:t.billing.paymentId, refunds:t.billing.refunds}), "ok");
     setStep(2,"done",`Paid <b>${inr(t.billing.paid)}</b> via ${t.billing.method} (${t.billing.paymentId}). Prior refunds: <b>${t.billing.refunds}</b>.`);
   }
 
-  /* 4 diagnose */
+  /* 4 reasoning */
   setStep(3,"active",working("Reasoning over order, billing and refund policy…"));
-  await sleep(1050);
-  logTool("policy-skill.check", json({ticket_class:t.title, eligible:true,
-    guardrails:"amount ≤ cap ✓ · no duplicate refund ✓"}), "ok");
-  setStep(3,"done", t.diagnosis);
+  await thinkStream(t);
+  logTool("policy-skill.check", json({ticket_class:t.title, eligible:true, confidence:t.confidence+"%",
+    guardrails:"amount ≤ cap ✓ · no duplicate refund ✓" +
+      (t.proposal.amount>2000 ? " · >₹2,000 supervisor flag ✓" : "")}), "ok");
+  const diag = document.createElement("div");
+  diag.style.marginTop = "10px"; diag.innerHTML = t.diagnosis;
+  $("stepdesc-3").appendChild(diag);
+  setStep(3,"done");
 
   /* 5 propose */
   setStep(4,"active",working("Drafting resolution…"));
-  await sleep(700);
+  await sleep(650);
   setStep(4,"done",`Proposed: <b>${t.proposal.action}(${inr(t.proposal.amount)})</b> — ${t.proposal.reason}`);
 
   /* 6 approval pause */
@@ -527,11 +847,13 @@ async function runAgent(id){
     logTool("trueforge.tool_approval", "✗ REJECTED by reviewer — execution blocked, ticket escalated", "err");
     setStep(6,"done","Skipped — approval denied.");
     setStep(7,"done","Escalation note written for human specialist.");
+    state.rejected++; updateAnalytics();
     finishRun(t, false);
     return;
   }
 
   const finalAmount = decision.amount;
+  if(finalAmount !== t.proposal.amount) state.edited++; else state.approved++;
   setStep(5,"done",`<b>Approved by human reviewer</b>${finalAmount!==t.proposal.amount ? ` with edited amount <b>${inr(finalAmount)}</b> (agent proposed ${inr(t.proposal.amount)})` : ` — <b>${inr(finalAmount)}</b>`}. Gate released.`);
   logTool("trueforge.tool_approval", `✓ APPROVED by reviewer — amount ${inr(finalAmount)}`, "ok");
   $("runTag").textContent = "executing";
@@ -549,31 +871,38 @@ async function runAgent(id){
 
   /* 8 report */
   setStep(7,"active",working("Writing resolution report…"));
-  await sleep(650);
+  await sleep(600);
   const secs = Math.max(1, Math.round((Date.now()-state.runStart)/1000));
   setStep(7,"done","Report filed to the ticket and finance audit log.");
   $("reportArea").innerHTML = `
     <div class="report fadein">
-      <h5>✅ Resolution Report — ${t.id}</h5>
+      <h5>✅ 2-Minute Resolution Report — ${t.id}</h5>
       <table>
         <tr><td>Issue</td><td>${t.title} · ${t.restaurant} · <span class="mono">${t.orderId}</span></td></tr>
-        <tr><td>Diagnosis</td><td>${t.diagnosis.replace(/<[^>]+>/g,"")}</td></tr>
+        <tr><td>Customer state</td><td>${t.brain.sLabel} · urgency ${t.brain.uLabel} · confidence ${t.confidence}%</td></tr>
+        <tr><td>Diagnosis</td><td>${stripTags(t.diagnosis)}</td></tr>
         <tr><td>Action taken</td><td>Refund of <b>${inr(finalAmount)}</b> (<span class="mono">${refundId}</span>), human-approved before execution</td></tr>
         <tr><td>Follow-up</td><td>${t.reportNote}</td></tr>
         <tr><td>Time to resolve</td><td>${secs}s agent run (manual average: 14 min)</td></tr>
       </table>
     </div>`;
+  state.refundByCat[t.category] = (state.refundByCat[t.category]||0) + finalAmount;
+  state.timeTrend.push(Math.max(0.6, secs/60)); if(state.timeTrend.length>10) state.timeTrend.shift();
   finishRun(t, true, finalAmount);
+  updateAnalytics();
+  chatSys(`✅ ${t.id} resolved — ${inr(finalAmount)} refunded with human approval. Ask me anything about it.`);
 }
 
 function waitForApproval(t){
   return new Promise(resolve => {
+    const sup = t.proposal.amount > 2000;
     $("stepdesc-5").innerHTML = `
       <div class="approval-card fadein">
         <div class="ahead"><span class="lock">🔒</span> Tool Approval — human in the loop</div>
         <p>The agent wants to call <b class="mono">process_refund</b> for ticket <b>${t.id}</b>.
            This is irreversible, so TrueForge has <b>paused the run</b>. Nothing executes until you decide.</p>
         <p><b>Justification:</b> ${t.proposal.reason}</p>
+        ${sup ? `<p style="color:#ffc95e">⚠️ Amount exceeds ₹2,000 — supervisor-level approval required by guardrails.</p>` : ""}
         <div class="amount-row">
           <span style="color:var(--muted);font-size:13px">Refund amount</span>
           <span class="amount-box">₹<input id="amtInput" type="number" min="1" max="${t.amount}" value="${t.proposal.amount}"></span>
@@ -603,21 +932,281 @@ function finishRun(t, resolved, amount){
     t.status = "resolved";
     state.resolved += 1;
     state.refundTotal += amount || 0;
-    $("stResolved").textContent = state.resolved;
-    $("stRefunds").textContent = inr(state.refundTotal);
     $("runTag").textContent = "resolved ✓";
   } else {
     t.status = "open";
     $("runTag").textContent = "escalated";
   }
-  renderTickets();
+  renderTickets(); updateStats();
   const btn = $("runBtn");
   if(btn){ btn.disabled = resolved; btn.textContent = resolved ? "✓ Resolved" : "▶ Run Agent again"; }
 }
+function updateStats(){
+  $("stResolved").textContent = state.resolved;
+  $("stRefunds").textContent = inr(state.refundTotal);
+  const total = state.approved + state.edited + state.rejected;
+  $("stApproval").textContent = Math.round((state.approved+state.edited)/total*100) + "%";
+  const avg = state.timeTrend.reduce((a,b)=>a+b,0)/state.timeTrend.length;
+  $("stTime").textContent = Math.floor(avg) + "m " + String(Math.round((avg%1)*60)).padStart(2,"0") + "s";
+}
+
+/* ============================== analytics charts ============================== */
+const CAT_COLORS = {billing:"#4f8cff", food:"#ff5c73", delivery:"#ffb020", safety:"#9b7bff"};
+function setupCanvas(cv){
+  const dpr = window.devicePixelRatio || 1;
+  const r = cv.getBoundingClientRect();
+  const w = Math.max(200, r.width), h = cv.id==="chartDonut" ? 150 : 190;
+  cv.width = w*dpr; cv.height = h*dpr;
+  const ctx = cv.getContext("2d"); ctx.scale(dpr,dpr);
+  return {ctx, w, h};
+}
+function drawBars(){
+  const {ctx,w,h} = setupCanvas($("chartRefunds"));
+  const cats = Object.keys(state.refundByCat);
+  const max = Math.max(...cats.map(c=>state.refundByCat[c])) * 1.15;
+  const bw = Math.min(64, (w-40)/cats.length - 26);
+  cats.forEach((c,i)=>{
+    const v = state.refundByCat[c];
+    const bh = (h-52) * v/max;
+    const x = 24 + i*((w-40)/cats.length) + ((w-40)/cats.length - bw)/2;
+    const y = h-30-bh;
+    const g = ctx.createLinearGradient(0,y,0,h-30);
+    g.addColorStop(0, CAT_COLORS[c]); g.addColorStop(1, CAT_COLORS[c]+"55");
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.roundRect(x,y,bw,bh,[6,6,0,0]); ctx.fill();
+    ctx.fillStyle = "#e8edf7"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(inr(v), x+bw/2, y-7);
+    ctx.fillStyle = "#93a2c0"; ctx.font = "12px sans-serif";
+    ctx.fillText(c[0].toUpperCase()+c.slice(1), x+bw/2, h-12);
+  });
+  $("legendRefunds").innerHTML = cats.map(c =>
+    `<span><i style="background:${CAT_COLORS[c]}"></i>${c} ${inr(state.refundByCat[c])}</span>`).join("");
+}
+function drawLine(){
+  const {ctx,w,h} = setupCanvas($("chartTime"));
+  const data = state.timeTrend, max = 15;
+  const px = i => 30 + i*(w-48)/(data.length-1);
+  const py = v => h-30 - (h-55)*v/max;
+  ctx.strokeStyle = "#22304f"; ctx.lineWidth = 1;
+  [0,5,10,15].forEach(v=>{ ctx.beginPath(); ctx.moveTo(30,py(v)); ctx.lineTo(w-14,py(v)); ctx.stroke();
+    ctx.fillStyle="#64769c"; ctx.font="11px sans-serif"; ctx.textAlign="right"; ctx.fillText(v+"m",26,py(v)+4); });
+  ctx.setLineDash([5,5]); ctx.strokeStyle="#64769c"; ctx.beginPath();
+  ctx.moveTo(30,py(14)); ctx.lineTo(w-14,py(14)); ctx.stroke(); ctx.setLineDash([]);
+  const g = ctx.createLinearGradient(0,0,0,h);
+  g.addColorStop(0,"rgba(255,92,115,.35)"); g.addColorStop(1,"rgba(255,92,115,0)");
+  ctx.beginPath(); data.forEach((v,i)=> i?ctx.lineTo(px(i),py(v)):ctx.moveTo(px(i),py(v)));
+  ctx.lineTo(px(data.length-1),h-30); ctx.lineTo(px(0),h-30); ctx.closePath();
+  ctx.fillStyle=g; ctx.fill();
+  ctx.beginPath(); data.forEach((v,i)=> i?ctx.lineTo(px(i),py(v)):ctx.moveTo(px(i),py(v)));
+  ctx.strokeStyle="#ff5c73"; ctx.lineWidth=2.5; ctx.stroke();
+  data.forEach((v,i)=>{ ctx.beginPath(); ctx.arc(px(i),py(v),3.5,0,7);
+    ctx.fillStyle="#0a0f1e"; ctx.fill(); ctx.strokeStyle="#ff5c73"; ctx.lineWidth=2; ctx.stroke(); });
+  const last = data[data.length-1];
+  ctx.fillStyle="#e8edf7"; ctx.font="bold 12px sans-serif"; ctx.textAlign="right";
+  ctx.fillText(last.toFixed(1)+" min", w-16, py(last)-10);
+}
+function drawDonut(){
+  const cv = $("chartDonut"); const {ctx} = setupCanvas(cv);
+  const parts = [ [state.approved,"#2ecc8f"], [state.edited,"#ffb020"], [state.rejected,"#e63950"] ];
+  const total = parts.reduce((a,p)=>a+p[0],0) || 1;
+  let a0 = -Math.PI/2;
+  parts.forEach(([v,color])=>{
+    const a1 = a0 + (v/total)*Math.PI*2;
+    ctx.beginPath(); ctx.arc(75,75,62,a0,a1); ctx.arc(75,75,40,a1,a0,true); ctx.closePath();
+    ctx.fillStyle = color; ctx.fill(); a0 = a1;
+  });
+  ctx.fillStyle="#e8edf7"; ctx.font="bold 20px sans-serif"; ctx.textAlign="center";
+  ctx.fillText(Math.round((state.approved+state.edited)/total*100)+"%", 75, 74);
+  ctx.fillStyle="#93a2c0"; ctx.font="11px sans-serif"; ctx.fillText("approved", 75, 92);
+  $("kpiApproved").textContent = state.approved;
+  $("kpiEdited").textContent = state.edited;
+  $("kpiRejected").textContent = state.rejected;
+  $("kpiAvgRefund").textContent = inr(state.refundTotal/Math.max(1,state.resolved));
+}
+function updateAnalytics(){ drawBars(); drawLine(); drawDonut(); updateStats(); }
+let resizeTimer;
+window.addEventListener("resize", ()=>{ clearTimeout(resizeTimer); resizeTimer=setTimeout(updateAnalytics,180); });
+
+/* ============================== chat ============================== */
+const chatHistory = [];
+function chatMsg(text, who="bot", label){
+  const log = $("chatLog");
+  const d = document.createElement("div");
+  d.className = "msg " + who;
+  const name = label || (who==="user" ? "You" : who==="sys" ? "System" :
+    (modelState==="ready" ? "ResolveAI · SmolLM2-360M (in-browser)" : "ResolveAI · simulated brain"));
+  d.innerHTML = `<span class="who">${name}</span>` + esc(text);
+  log.appendChild(d); log.scrollTop = log.scrollHeight;
+  return d;
+}
+function chatSys(text){ chatMsg(text, "sys"); }
+function typingBubble(){
+  const log = $("chatLog");
+  const d = document.createElement("div");
+  d.className = "msg bot";
+  d.innerHTML = `<span class="who">ResolveAI is thinking</span><span class="typing"><i></i><i></i><i></i></span>`;
+  log.appendChild(d); log.scrollTop = log.scrollHeight;
+  return d;
+}
+const sel = () => TICKETS.find(t=>t.id===state.selected) || TICKETS[0];
+
+/* ---- simulated brain: context-aware answers, works always ---- */
+function simulatedReply(q){
+  const t = sel(); const s = q.toLowerCase();
+  const has = (...ws) => ws.some(w=>s.includes(w));
+  if(has("hello","hi ","hey","namaste"))
+    return `Hello! I'm ResolveAI. Right now I'm looking at ticket ${t.id} (${t.title}) from ${t.customer}. Ask me to summarise it, explain the refund, or draft the customer reply — or pick another ticket and hit Run Agent.`;
+  if(has("summar","what happened","explain this ticket","about this"))
+    return `Ticket ${t.id} — ${t.title} at ${t.restaurant} (order ${t.orderId}, ${inr(t.amount)}).\nCustomer ${t.customer} said: “${t.complaint}”\nMy read: sentiment ${t.brain.sLabel}, urgency ${t.brain.uLabel}, category ${t.category}.\nDiagnosis: ${stripTags(t.diagnosis)}\nProposed: refund ${inr(t.proposal.amount)} — but it only executes after a human approves it in the Tool Approval gate.`;
+  if(has("why","amount","how much","justify"))
+    return `The proposed refund for ${t.id} is ${inr(t.proposal.amount)} out of ${inr(t.amount)} paid.\nReasoning: ${t.proposal.reason}\nGuardrails: amount is within the policy cap (${inr(t.amount)}), no prior refund exists on ${t.billing.paymentId}, and a human can edit the amount before approving. My diagnosis confidence is ${t.confidence}%.`;
+  if(has("policy","rule","eligible"))
+    return `Refund policy (encoded as a TrueForge Skill):\n• Wrong/missing item → refund item value; dietary/safety violations → full refund.\n• Restaurant-cancelled or orphaned payment → full refund, always.\n• Duplicate charge → reverse the duplicate capture only.\n• Late delivery >45 min → 30% compensation; repeat failure adds goodwill credit.\n• Quality complaints need corroboration (outlet signals) for 50%.\n• Every refund needs human Tool Approval; above ₹2,000 needs a supervisor.`;
+  if(has("draft","reply","message to","write to"))
+    return `Draft reply to ${t.customer}:\n\n“Hi ${t.customer.split(" ")[0]}, we're really sorry about your order from ${t.restaurant} (${t.orderId}). We've reviewed what happened and initiated a refund of ${inr(t.proposal.amount)} to your ${t.billing.method}. It should reflect in 3–5 business days. ${t.reportNote} Thank you for telling us — it helps us fix this properly. — Team ResolveAI”`;
+  if(has("status","resolved","done yet"))
+    return t.status==="resolved"
+      ? `Ticket ${t.id} is resolved ✓ — refund executed after human approval and the 2-minute report is filed. Overall today: ${state.resolved} resolved, ${inr(state.refundTotal)} refunded, all human-approved.`
+      : `Ticket ${t.id} is currently ${t.status}. Hit ▶ Run Agent and I'll fetch the order + billing context, reason to a root cause, and pause at the Tool Approval gate for your decision.`;
+  if(has("approve","approval","human","gate"))
+    return `The Tool Approval gate is the heart of ResolveAI: process_refund and cancel_order are irreversible, so TrueForge pauses the agent run and shows a human the amount + justification. The human can approve, edit the amount, or reject (which escalates to a specialist). Nothing moves money without that yes — try it on ticket ${t.id}.`;
+  if(has("model","smollm","open source","open-source","llm","ai are you"))
+    return modelState==="ready"
+      ? `You're talking to SmolLM2-360M-Instruct right now — an open-source model (Apache-2.0) running fully in your browser via Transformers.js. No API key, no server, your text never leaves this tab. In production, ResolveAI routes through the TrueForge harness with model choice per step.`
+      : `Right now I'm the built-in simulated brain (fast, offline, deterministic). Click “Load open-source model” below and I'll switch to SmolLM2-360M-Instruct — a real open-source LLM (Apache-2.0) running fully in your browser via Transformers.js. No API key needed.`;
+  if(has("trueforge","truefoundry","harness"))
+    return `ResolveAI is built for the TrueForge harness (Agentic AI × TrueFoundry track): Tool Approval gates irreversible calls, guardrails cap refunds, observability traces every step (see the MCP log), memory recalls customer history, sub-agents verify billing/policy in parallel, and Skills encode the refund policy.`;
+  if(has("order","items","what did"))
+    return `Order ${t.orderId} at ${t.restaurant}: ${t.order.items.join(", ")}. Placed ${t.order.placed}, delivered ${t.order.delivered}, status ${t.order.status.replace(/_/g," ")}. Paid ${inr(t.billing.paid)} via ${t.billing.method} (${t.billing.paymentId}), prior refunds: ${t.billing.refunds}.`;
+  if(has("sentiment","angry","urgency","urgent"))
+    return `For ${t.id} I measured sentiment ${t.brain.sLabel} (score ${t.brain.sentiment.toFixed(2)}) from signals like ${t.brain.hits.join(", ")||"tone"}, and urgency ${t.brain.uLabel} (${Math.round(t.brain.urgency*100)}%). ${t.category==="safety"?"Safety-class tickets are fast-tracked to the front of the queue.":"That decides queue order and how much goodwill I propose."}`;
+  if(has("analytics","stats","numbers","performance"))
+    return `Live numbers: ${state.resolved} tickets resolved, ${inr(state.refundTotal)} refunded (100% human-approved), approval rate ${$("stApproval").textContent}, CSAT 4.8/5. Refunds by category — billing ${inr(state.refundByCat.billing)}, food ${inr(state.refundByCat.food)}, delivery ${inr(state.refundByCat.delivery)}, safety ${inr(state.refundByCat.safety)}. Scroll to Analytics for charts.`;
+  if(has("who","team","built","breaking loop"))
+    return `ResolveAI is built by team Breaking Loop — Sidharth D (lead), Navaneeth Krishna, Irfan Nizar and Sangeeth S — for Code Relay 5.0, IIT Bhubaneswar, Agentic AI × TrueFoundry track.`;
+  return `Good question. On ticket ${t.id} (${t.title}), my current read is: ${stripTags(t.diagnosis)} Proposed refund ${inr(t.proposal.amount)}, pending human approval. You can also ask me about the refund policy, the approval gate, analytics, or ask me to draft the customer reply.`;
+}
+
+/* ---- open-source model: SmolLM2-360M via Transformers.js ---- */
+let modelState = "idle";   // idle | loading | ready | failed
+let generator = null;
+const MODEL_ID = "onnx-community/SmolLM2-360M-Instruct-ONNX";
+
+async function loadModel(){
+  if(modelState==="loading" || modelState==="ready") return;
+  modelState = "loading";
+  const btn = $("loadModelBtn"), bar = $("modelProgress"),
+        fill = $("modelProgressFill"), status = $("modelStatus");
+  btn.disabled = true; btn.textContent = "Loading model…";
+  bar.style.display = "block"; status.style.display = "block";
+  status.textContent = "Fetching Transformers.js runtime…";
+  $("modelPillState").textContent = "loading…";
+  const seen = {};
+  const onProgress = p => {
+    if(p.status==="progress" && p.file){
+      seen[p.file] = p.progress || 0;
+      const vals = Object.values(seen);
+      const avg = vals.reduce((a,b)=>a+b,0)/Math.max(1,vals.length);
+      fill.style.width = Math.min(100, avg).toFixed(0) + "%";
+      status.textContent = `Downloading SmolLM2-360M (q4 ONNX)… ${Math.min(100,avg).toFixed(0)}% — one-time, then cached by your browser.`;
+    } else if(p.status==="ready"){
+      fill.style.width = "100%";
+    }
+  };
+  try{
+    const tf = await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.2");
+    status.textContent = "Downloading SmolLM2-360M weights (~270 MB, q4)…";
+    try{
+      generator = await tf.pipeline("text-generation", MODEL_ID,
+        { dtype:"q4", device:"webgpu", progress_callback:onProgress });
+    }catch(webgpuErr){
+      status.textContent = "WebGPU unavailable — falling back to WASM (slower, still works)…";
+      generator = await tf.pipeline("text-generation", MODEL_ID,
+        { dtype:"q4", progress_callback:onProgress });
+    }
+    modelState = "ready";
+    fill.style.width = "100%";
+    status.textContent = "✅ SmolLM2-360M loaded — chat + reasoning summaries now run on the open-source model, fully in-browser.";
+    btn.textContent = "✓ Open-source model active";
+    $("chatTag").textContent = "SmolLM2-360M · in-browser";
+    $("modelPillState").textContent = "SmolLM2 active";
+    chatSys("🧠 Open-source model ready: SmolLM2-360M-Instruct (Apache-2.0) via Transformers.js. Ask me anything — answers now come from the real model, grounded in the selected ticket.");
+  }catch(err){
+    console.warn("Model load failed, keeping simulated brain:", err);
+    modelState = "failed";
+    bar.style.display = "none";
+    status.textContent = "⚠️ Model couldn't load on this device/network — no problem, the built-in simulated brain keeps the demo fully working. You can retry.";
+    btn.disabled = false; btn.textContent = "Retry loading model";
+    $("modelPillState").textContent = "simulated brain";
+    chatSys("⚠️ Open-source model didn't load (network/device limit). Falling back to the simulated brain — the demo is unaffected.");
+  }
+}
+$("loadModelBtn").addEventListener("click", loadModel);
+
+function ticketContext(){
+  const t = sel();
+  return `Selected ticket ${t.id}: "${t.title}" at ${t.restaurant}, order ${t.orderId}, paid ${inr(t.amount)} via ${t.billing.method}. ` +
+    `Customer ${t.customer} said: "${t.complaint}" Diagnosis: ${stripTags(t.diagnosis)} ` +
+    `Proposed refund ${inr(t.proposal.amount)} (${t.proposal.reason}) Status: ${t.status}. ` +
+    `Sentiment ${t.brain.sLabel}, urgency ${t.brain.uLabel}, confidence ${t.confidence}%.`;
+}
+async function modelReply(q){
+  const messages = [
+    { role:"system", content:
+      "You are ResolveAI, a restaurant support resolution agent by team Breaking Loop. " +
+      "You resolve support tickets but NEVER execute refunds without human Tool Approval. " +
+      "Answer briefly (under 120 words), helpfully, using the ticket context. Amounts in Indian rupees (₹). " +
+      "All data is simulated. Context: " + ticketContext() },
+    ...chatHistory.slice(-6),
+    { role:"user", content:q }
+  ];
+  const out = await generator(messages, { max_new_tokens:170, temperature:0.6, do_sample:true, top_p:0.9 });
+  let text = out?.[0]?.generated_text;
+  if(Array.isArray(text)) text = text[text.length-1]?.content || "";
+  text = String(text || "").trim();
+  if(!text) throw new Error("empty generation");
+  return text;
+}
+
+let chatBusy = false;
+async function sendChat(text){
+  const q = (text ?? $("chatInput").value).trim();
+  if(!q || chatBusy) return;
+  chatBusy = true;
+  $("chatInput").value = "";
+  chatMsg(q, "user");
+  const bubble = typingBubble();
+  let reply, usedModel = false;
+  try{
+    if(modelState==="ready" && generator){
+      reply = await modelReply(q); usedModel = true;
+    } else {
+      await sleep(650 + Math.random()*500);
+      reply = simulatedReply(q);
+    }
+  }catch(err){
+    console.warn("Model generation failed, simulated fallback:", err);
+    reply = simulatedReply(q);
+  }
+  bubble.remove();
+  chatMsg(reply, "bot");
+  chatHistory.push({role:"user", content:q}, {role:"assistant", content:reply});
+  if(usedModel) logTool("smollm2.generate", json({model:"SmolLM2-360M-Instruct", runtime:"Transformers.js (in-browser)",
+    ticket:sel().id, tokens:"≤170"}), "ok");
+  chatBusy = false;
+  $("chatInput").focus();
+}
+function quickAsk(q){ sendChat(q); }
+$("chatSend").addEventListener("click", ()=>sendChat());
+$("chatInput").addEventListener("keydown", e=>{ if(e.key==="Enter") sendChat(); });
 
 /* ============================== init ============================== */
 renderTickets();
 selectTicket("T-1042");
+updateAnalytics();
+chatMsg("Hi, I'm ResolveAI 🤖 I resolve restaurant support tickets — but refunds only move with a human's yes. " +
+  "Pick a ticket, run the agent, and approve at the gate. Ask me about the selected ticket anytime, " +
+  "or load the open-source SmolLM2 model below for real in-browser AI.", "bot");
 </script>
 </body>
 </html>
