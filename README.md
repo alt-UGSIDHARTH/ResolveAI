@@ -90,6 +90,13 @@ V2 features:
   event handlers with user data.
 - Only external resource is the Transformers.js CDN (jsDelivr) plus model weights from
   Hugging Face, loaded only after the user clicks "Load open-source model".
+- Live deployment serves security headers: `X-Frame-Options: DENY` (clickjacking),
+  `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`,
+  `Permissions-Policy: camera/microphone/geolocation off`, plus HSTS (see `vercel.json`).
+- Attack-tested 2026-12-12: chat XSS escaped, refund amount clamped to policy cap,
+  prompt injection cannot reach tools (chat has no execution access), no secrets in code.
+  Known demo limit: the approval gate is client-side in this prototype; the Round 2 build
+  enforces it server-side in the TrueForge harness.
 - All data is synthetic; no real customer, order or payment data.
 
 ### Run locally
